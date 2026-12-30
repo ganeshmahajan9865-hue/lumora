@@ -1,0 +1,14 @@
+D:\my folder\Lumora\obj\Release\Lumora.csprojResolveAssemblyReference.cache
+D:\my folder\Lumora\obj\Release\Theme\GlassStyles.baml
+D:\my folder\Lumora\obj\Release\MainWindow.baml
+D:\my folder\Lumora\obj\Release\App.baml
+D:\my folder\Lumora\obj\Release\MainWindow.g.cs
+D:\my folder\Lumora\obj\Release\App.g.cs
+D:\my folder\Lumora\obj\Release\Lumora_MarkupCompile.cache
+D:\my folder\Lumora\obj\Release\Lumora.g.resources
+D:\my folder\Lumora\bin\Release\Lumora.exe
+D:\my folder\Lumora\bin\Release\Lumora.pdb
+D:\my folder\Lumora\obj\Release\Lumora.exe
+D:\my folder\Lumora\obj\Release\Lumora.pdb
+D:\my folder\Lumora\bin\ColorVerification\Lumora.exe
+D:\my folder\Lumora\bin\ColorVerification\Lumora.pdb

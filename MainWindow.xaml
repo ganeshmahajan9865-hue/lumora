@@ -1,0 +1,472 @@
+<Window x:Class="Lumora.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Lumora — Clear Liquid Glass"
+        Left="0" Top="0"
+        Width="1536" Height="864"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="NoResize"
+        Background="Transparent"
+        ShowInTaskbar="True"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing"
+        SizeChanged="Window_SizeChanged">
+
+    <!-- FULL-SCREEN 100% TRANSPARENT CLICK-THROUGH CANVAS -->
+    <Canvas x:Name="DesktopCanvas" Background="Transparent" ClipToBounds="False">
+
+        <!-- ======================================================= -->
+        <!-- FLOATING TOP GLASS ISLAND (Draggable Toolbar)           -->
+        <!-- ======================================================= -->
+        <Border x:Name="TopPillHost"
+                Canvas.Left="398" Canvas.Top="24"
+                Height="40"
+                CornerRadius="20"
+                Effect="{StaticResource GlassLiftShadow}"
+                MouseLeftButtonDown="WidgetHost_MouseLeftButtonDown"
+                Tag="TopBar">
+            <Grid>
+                <Border x:Name="TopPillBlur" CornerRadius="20"/>
+                <Border CornerRadius="20"
+                        Background="{DynamicResource WidgetGlassOverlayBrush}"
+                        BorderBrush="{DynamicResource PillRimBrush}"
+                        BorderThickness="1.2"
+                        Padding="16,0,8,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="#FFFFFFFF" Margin="0,0,7,0" VerticalAlignment="Center" Opacity="0.95"/>
+                        <TextBlock x:Name="TopBarStatusText"
+                                   Text="Lumora  •  11:40 PM"
+                                   FontFamily="Segoe UI Variable Text, Segoe UI"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FFFFFFFF"
+                                   VerticalAlignment="Center"
+                                   Effect="{StaticResource GlassTextShadow}"/>
+
+                        <Border Width="1" Height="15" Background="#48FFFFFF" Margin="11,0"/>
+
+                        <!-- Glass / Theme Mode -->
+                        <Button x:Name="GlassRefractBtn" Content="Refract" Style="{StaticResource GlassPillButton}" BorderThickness="0" Background="Transparent" Padding="8,2" FontSize="10.5" Click="GlassRefractBtn_Click" ToolTip="iPhone blurred wallpaper refraction"/>
+                        <Button x:Name="GlassPureBtn" Content="Pure" Style="{StaticResource GlassPillButton}" BorderThickness="0" Background="Transparent" Padding="8,2" FontSize="10.5" Margin="2,0,0,0" Click="GlassPureBtn_Click" ToolTip="Pure unblurred crystal glass"/>
+                        <Button x:Name="GlassPaperBtn" Content="Paper" Style="{StaticResource GlassPillButton}" BorderThickness="0" Background="Transparent" Padding="8,2" FontSize="10.5" Margin="2,0,0,0" Click="GlassPaperBtn_Click" ToolTip="Warm dot-grid paper theme with #E48369 terracotta text"/>
+
+                        <Border Width="1" Height="15" Background="#48FFFFFF" Margin="9,0"/>
+
+                        <!-- Widgets Selector & Arrange Mode -->
+                        <Button x:Name="WidgetsPickerBtn" Content="Widgets ▾" Style="{StaticResource GlassPillButton}" BorderThickness="0" Background="Transparent" Padding="8,2" FontSize="10.5" Click="WidgetsPickerBtn_Click" ToolTip="Choose which widgets to show or reset layout"/>
+                        <Button x:Name="ArrangeToggleBtn" Content="Arrange" Style="{StaticResource GlassPillButton}" BorderThickness="0" Background="Transparent" Padding="8,2" FontSize="10.5" Margin="2,0,0,0" Click="ArrangeToggleBtn_Click" ToolTip="Highlight selection rings &amp; resize handles to arrange widgets"/>
+
+                        <Border Width="1" Height="15" Background="#48FFFFFF" Margin="9,0"/>
+
+                        <!-- Pin Mode -->
+                        <Button x:Name="PinDesktopBtn" Content="Desk" Style="{StaticResource GlassPillButton}" BorderThickness="0" Background="Transparent" Padding="7,2" FontSize="10.5" Click="PinDesktopBtn_Click" ToolTip="Pin to desktop wallpaper layer"/>
+                        <Button x:Name="PinNormalBtn" Content="Float" Style="{StaticResource GlassPillButton}" BorderThickness="0" Background="Transparent" Padding="7,2" FontSize="10.5" Margin="2,0" Click="PinNormalBtn_Click" ToolTip="Normal floating window"/>
+                        <Button x:Name="PinTopBtn" Content="Top" Style="{StaticResource GlassPillButton}" BorderThickness="0" Background="Transparent" Padding="7,2" FontSize="10.5" Click="PinTopBtn_Click" ToolTip="Always on top"/>
+
+                        <Border Width="1" Height="15" Background="#48FFFFFF" Margin="8,0,4,0"/>
+
+                        <Button x:Name="LockToggleBtn" Style="{StaticResource GlassIconButton}" Content="&#xE785;" Click="LockToggleBtn_Click" ToolTip="Lock / Unlock widget positions"/>
+                        <Button x:Name="RefreshAllBtn" Style="{StaticResource GlassIconButton}" Content="&#xE72C;" Click="RefreshAllBtn_Click" ToolTip="Refresh wallpaper, running &amp; recent apps"/>
+                        <Button x:Name="TrayBtn" Style="{StaticResource GlassIconButton}" Content="&#xE921;" Click="TrayBtn_Click" ToolTip="Hide to tray (Ctrl+Alt+L)"/>
+                        <Button x:Name="CloseBtn" Style="{StaticResource GlassIconButton}" Content="&#xE8BB;" Click="CloseBtn_Click" ToolTip="Hide to tray"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Frosted Glass Widget Selector Popup -->
+        <Popup x:Name="WidgetsPopup"
+               PlacementTarget="{Binding ElementName=WidgetsPickerBtn}"
+               Placement="Bottom"
+               VerticalOffset="10"
+               StaysOpen="False"
+               AllowsTransparency="True">
+            <Border CornerRadius="20"
+                    Background="#CC162438"
+                    BorderBrush="#99FFFFFF"
+                    BorderThickness="1.1"
+                    Padding="14,12"
+                    Width="230"
+                    Effect="{StaticResource GlassLiftShadow}">
+                <StackPanel>
+                    <TextBlock Text="Visible Widgets  •  + Copy" FontSize="12" FontWeight="SemiBold" Foreground="White" Margin="2,0,0,8"/>
+                    <Grid Margin="0,2"><CheckBox x:Name="ChkClock" Content="Current Date &amp; Time" Foreground="White" FontSize="11.5" Tag="Clock" Checked="WidgetVisibilityCheck_Changed" Unchecked="WidgetVisibilityCheck_Changed"/><Button Content="+" Style="{StaticResource GlassPillButton}" Width="20" Height="20" Padding="0" FontSize="11" HorizontalAlignment="Right" Tag="Clock" Click="DuplicateFromPopupBtn_Click" ToolTip="Create another Date &amp; Time card"/></Grid>
+                    <Grid Margin="0,2"><CheckBox x:Name="ChkStats" Content="Productivity Statistics" Foreground="White" FontSize="11.5" Tag="Stats" Checked="WidgetVisibilityCheck_Changed" Unchecked="WidgetVisibilityCheck_Changed"/><Button Content="+" Style="{StaticResource GlassPillButton}" Width="20" Height="20" Padding="0" FontSize="11" HorizontalAlignment="Right" Tag="Stats" Click="DuplicateFromPopupBtn_Click" ToolTip="Create another Productivity card"/></Grid>
+                    <Grid Margin="0,2"><CheckBox x:Name="ChkRunning" Content="Currently Running Apps" Foreground="White" FontSize="11.5" Tag="Running" Checked="WidgetVisibilityCheck_Changed" Unchecked="WidgetVisibilityCheck_Changed"/><Button Content="+" Style="{StaticResource GlassPillButton}" Width="20" Height="20" Padding="0" FontSize="11" HorizontalAlignment="Right" Tag="Running" Click="DuplicateFromPopupBtn_Click" ToolTip="Create another Running Apps card"/></Grid>
+                    <Grid Margin="0,2"><CheckBox x:Name="ChkSchedule" Content="Today's Schedule" Foreground="White" FontSize="11.5" Tag="Schedule" Checked="WidgetVisibilityCheck_Changed" Unchecked="WidgetVisibilityCheck_Changed"/><Button Content="+" Style="{StaticResource GlassPillButton}" Width="20" Height="20" Padding="0" FontSize="11" HorizontalAlignment="Right" Tag="Schedule" Click="DuplicateFromPopupBtn_Click" ToolTip="Create another Schedule card"/></Grid>
+                    <Grid Margin="0,2"><CheckBox x:Name="ChkTasks" Content="Upcoming Tasks" Foreground="White" FontSize="11.5" Tag="Tasks" Checked="WidgetVisibilityCheck_Changed" Unchecked="WidgetVisibilityCheck_Changed"/><Button Content="+" Style="{StaticResource GlassPillButton}" Width="20" Height="20" Padding="0" FontSize="11" HorizontalAlignment="Right" Tag="Tasks" Click="DuplicateFromPopupBtn_Click" ToolTip="Create another Tasks card"/></Grid>
+                    <Grid Margin="0,2"><CheckBox x:Name="ChkReminders" Content="Important Reminders" Foreground="White" FontSize="11.5" Tag="Reminders" Checked="WidgetVisibilityCheck_Changed" Unchecked="WidgetVisibilityCheck_Changed"/><Button Content="+" Style="{StaticResource GlassPillButton}" Width="20" Height="20" Padding="0" FontSize="11" HorizontalAlignment="Right" Tag="Reminders" Click="DuplicateFromPopupBtn_Click" ToolTip="Create another Reminders card"/></Grid>
+                    <Grid Margin="0,2"><CheckBox x:Name="ChkRecentApps" Content="Recently Opened Apps" Foreground="White" FontSize="11.5" Tag="RecentApps" Checked="WidgetVisibilityCheck_Changed" Unchecked="WidgetVisibilityCheck_Changed"/><Button Content="+" Style="{StaticResource GlassPillButton}" Width="20" Height="20" Padding="0" FontSize="11" HorizontalAlignment="Right" Tag="RecentApps" Click="DuplicateFromPopupBtn_Click" ToolTip="Create another Recent Apps dock"/></Grid>
+                    <Border Height="1" Background="#38FFFFFF" Margin="0,9,0,8"/>
+                    <CheckBox x:Name="ChkSnapGrid" Content="Snap to 12px grid" Foreground="#DDE8FF" FontSize="11" Margin="0,0,0,8" Checked="SnapGridCheck_Changed" Unchecked="SnapGridCheck_Changed"/>
+                    <Button Content="Remove Extra Copies" Style="{StaticResource GlassPillButton}" Background="#26FFFFFF" Margin="0,0,0,5" Click="RemoveCopiesBtn_Click"/>
+                    <Button Content="Reset Default Layout" Style="{StaticResource GlassPillButton}" Background="#36FFFFFF" Click="ResetLayoutBtn_Click"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- ======================================================= -->
+        <!-- 1. CURRENT DATE & TIME WIDGET                           -->
+        <!-- ======================================================= -->
+        <Grid x:Name="ClockWidgetHost" Canvas.Left="248" Canvas.Top="92" Width="280" Height="198" Tag="Clock" MouseLeftButtonDown="WidgetHost_MouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="ClockCardHost" Grid.Row="0" CornerRadius="30" Effect="{StaticResource GlassLiftShadow}">
+                <Grid>
+                    <Border x:Name="ClockBlurBg" CornerRadius="30"/>
+                    <Border CornerRadius="30" Background="{DynamicResource WidgetGlassOverlayBrush}"/>
+                    <Border CornerRadius="28.5" Margin="1.5" IsHitTestVisible="False" BorderBrush="{DynamicResource WidgetInnerLipBrush}" BorderThickness="0.8"/>
+                    <Border x:Name="ClockSelectionRim" CornerRadius="30" BorderBrush="{DynamicResource WidgetRimBrush}" BorderThickness="1.35">
+                        <Grid Margin="22,18,18,16">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="GreetingText"
+                                           Text="Good evening"
+                                           FontSize="12.5"
+                                           FontWeight="Medium"
+                                           Foreground="#E8FFFFFF"
+                                           Effect="{StaticResource GlassTextShadow}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
+                                    <TextBlock x:Name="ClockText"
+                                               Text="11:40"
+                                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                                               FontSize="52"
+                                               FontWeight="Light"
+                                               Foreground="#FFFFFFFF"
+                                               Effect="{StaticResource GlassTextShadow}"/>
+                                    <StackPanel VerticalAlignment="Bottom" Margin="6,0,0,10">
+                                        <TextBlock x:Name="ClockSecondsText"
+                                                   Text="18"
+                                                   FontSize="13"
+                                                   FontWeight="Medium"
+                                                   Foreground="#D8FFFFFF"
+                                                   Effect="{StaticResource GlassTextShadow}"/>
+                                        <TextBlock x:Name="ClockAmPmText"
+                                                   Text="PM"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#E8FFFFFF"
+                                                   Effect="{StaticResource GlassTextShadow}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock x:Name="DateSubtitleText"
+                                           Text="Tuesday, December 29, 2026"
+                                           FontSize="12.5"
+                                           FontWeight="Medium"
+                                           Foreground="#F0FFFFFF"
+                                           Effect="{StaticResource GlassTextShadow}"/>
+                            </StackPanel>
+                            <Border x:Name="ClockResizeHandle" Style="{x:Null}" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-8" Cursor="SizeNWSE" Visibility="Collapsed" Tag="Clock" MouseLeftButtonDown="ResizeHandle_MouseLeftButtonDown" Background="Transparent">
+                                <Path Data="M 4,14 L 14,4 M 9,14 L 14,9" Stroke="#CCFFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+            <TextBlock Grid.Row="1" Text="Date &amp; Time" Style="{StaticResource WidgetCaptionStyle}"/>
+        </Grid>
+
+        <!-- ======================================================= -->
+        <!-- 2. TODAY'S PRODUCTIVITY STATISTICS WIDGET               -->
+        <!-- ======================================================= -->
+        <Grid x:Name="StatsWidgetHost" Canvas.Left="552" Canvas.Top="92" Width="356" Height="198" Tag="Stats" MouseLeftButtonDown="WidgetHost_MouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="StatsCardHost" Grid.Row="0" CornerRadius="30" Effect="{StaticResource GlassLiftShadow}">
+                <Grid>
+                    <Border x:Name="StatsBlurBg" CornerRadius="30"/>
+                    <Border CornerRadius="30" Background="{DynamicResource WidgetGlassOverlayBrush}"/>
+                    <Border CornerRadius="28.5" Margin="1.5" IsHitTestVisible="False" BorderBrush="{DynamicResource WidgetInnerLipBrush}" BorderThickness="0.8"/>
+                    <Border x:Name="StatsSelectionRim" CornerRadius="30" BorderBrush="{DynamicResource WidgetRimBrush}" BorderThickness="1.35">
+                        <Grid Margin="20,16,18,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Circular Score Ring -->
+                            <Grid Grid.Column="0" Width="96" Height="96" VerticalAlignment="Center">
+                                <Ellipse Stroke="#38FFFFFF" StrokeThickness="7"/>
+                                <Path x:Name="StatsRingPath" Stroke="#FFFFFFFF" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="StatsScoreText" Text="25%" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="26" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" Effect="{StaticResource GlassTextShadow}"/>
+                                    <TextBlock Text="Today" FontSize="10" Foreground="#D8FFFFFF" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Clean Breakdown Bars -->
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="Productivity Score" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource CoralHeadingBrush}" Margin="0,0,0,8" Effect="{StaticResource GlassTextShadow}"/>
+
+                                <Grid Margin="0,0,0,3">
+                                    <TextBlock Text="Tasks Completed" FontSize="10.5" Foreground="#E4FFFFFF"/>
+                                    <TextBlock x:Name="StatTasksValue" Text="1 / 4" FontSize="10.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <Border Height="5" CornerRadius="2.5" Background="#32FFFFFF" Margin="0,0,0,7">
+                                    <Border x:Name="StatTasksBar" HorizontalAlignment="Left" Width="40" CornerRadius="2.5" Background="#FFFFFFFF"/>
+                                </Border>
+
+                                <Grid Margin="0,0,0,3">
+                                    <TextBlock Text="Schedule Progress" FontSize="10.5" Foreground="#E4FFFFFF"/>
+                                    <TextBlock x:Name="StatScheduleValue" Text="3 / 4" FontSize="10.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <Border Height="5" CornerRadius="2.5" Background="#32FFFFFF" Margin="0,0,0,7">
+                                    <Border x:Name="StatScheduleBar" HorizontalAlignment="Left" Width="110" CornerRadius="2.5" Background="#DDEEFD"/>
+                                </Border>
+
+                                <Grid Margin="0,0,0,3">
+                                    <TextBlock Text="Focus / Active Apps" FontSize="10.5" Foreground="#E4FFFFFF"/>
+                                    <TextBlock x:Name="StatFocusValue" Text="2.0h • 4 apps" FontSize="10.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <Border Height="5" CornerRadius="2.5" Background="#32FFFFFF">
+                                    <Border x:Name="StatFocusBar" HorizontalAlignment="Left" Width="86" CornerRadius="2.5" Background="#CCFCE7"/>
+                                </Border>
+                            </StackPanel>
+
+                            <Border x:Name="StatsResizeHandle" Grid.Column="2" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-6" Cursor="SizeNWSE" Visibility="Collapsed" Tag="Stats" MouseLeftButtonDown="ResizeHandle_MouseLeftButtonDown" Background="Transparent">
+                                <Path Data="M 4,14 L 14,4 M 9,14 L 14,9" Stroke="#CCFFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+            <TextBlock Grid.Row="1" Text="Productivity" Style="{StaticResource WidgetCaptionStyle}"/>
+        </Grid>
+
+        <!-- ======================================================= -->
+        <!-- 3. CURRENTLY RUNNING APPLICATIONS WIDGET                -->
+        <!-- ======================================================= -->
+        <Grid x:Name="RunningWidgetHost" Canvas.Left="932" Canvas.Top="92" Width="356" Height="198" Tag="Running" MouseLeftButtonDown="WidgetHost_MouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="RunningCardHost" Grid.Row="0" CornerRadius="30" Effect="{StaticResource GlassLiftShadow}">
+                <Grid>
+                    <Border x:Name="RunningBlurBg" CornerRadius="30"/>
+                    <Border CornerRadius="30" Background="{DynamicResource WidgetGlassOverlayBrush}"/>
+                    <Border CornerRadius="28.5" Margin="1.5" IsHitTestVisible="False" BorderBrush="{DynamicResource WidgetInnerLipBrush}" BorderThickness="0.8"/>
+                    <Border x:Name="RunningSelectionRim" CornerRadius="30" BorderBrush="{DynamicResource WidgetRimBrush}" BorderThickness="1.35">
+                        <Grid Margin="18,14,16,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="2,0,0,7">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="7" Height="7" Fill="#A7F3D0" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Currently Running" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource CoralHeadingBrush}" Effect="{StaticResource GlassTextShadow}"/>
+                                </StackPanel>
+                                <TextBlock x:Name="RunningCountText" Text="0 open" FontSize="11" Foreground="#D8FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="RunningAppsPanel"/>
+                            </ScrollViewer>
+                            <Border x:Name="RunningResizeHandle" Grid.Row="1" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-8,-6" Cursor="SizeNWSE" Visibility="Collapsed" Tag="Running" MouseLeftButtonDown="ResizeHandle_MouseLeftButtonDown" Background="Transparent">
+                                <Path Data="M 4,14 L 14,4 M 9,14 L 14,9" Stroke="#CCFFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+            <TextBlock Grid.Row="1" Text="Running Apps" Style="{StaticResource WidgetCaptionStyle}"/>
+        </Grid>
+
+        <!-- ======================================================= -->
+        <!-- 4. TODAY'S SCHEDULE WIDGET                              -->
+        <!-- ======================================================= -->
+        <Grid x:Name="ScheduleWidgetHost" Canvas.Left="248" Canvas.Top="314" Width="332" Height="296" Tag="Schedule" MouseLeftButtonDown="WidgetHost_MouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="ScheduleCardHost" Grid.Row="0" CornerRadius="30" Effect="{StaticResource GlassLiftShadow}">
+                <Grid>
+                    <Border x:Name="ScheduleBlurBg" CornerRadius="30"/>
+                    <Border CornerRadius="30" Background="{DynamicResource WidgetGlassOverlayBrush}"/>
+                    <Border CornerRadius="28.5" Margin="1.5" IsHitTestVisible="False" BorderBrush="{DynamicResource WidgetInnerLipBrush}" BorderThickness="0.8"/>
+                    <Border x:Name="ScheduleSelectionRim" CornerRadius="30" BorderBrush="{DynamicResource WidgetRimBrush}" BorderThickness="1.35">
+                        <Grid Margin="20,16,18,14">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
+                                <StackPanel>
+                                    <TextBlock Text="Today's Schedule" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource CoralHeadingBrush}" Effect="{StaticResource GlassTextShadow}"/>
+                                    <TextBlock x:Name="ScheduleNextText" Text="4 events" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Light" Foreground="#FFFFFFFF" Margin="0,1,0,0" Effect="{StaticResource GlassTextShadow}"/>
+                                </StackPanel>
+                                <Button x:Name="ToggleAddEventBtn" Style="{StaticResource GlassIconButton}" Width="26" Height="26" Content="&#xE710;" HorizontalAlignment="Right" VerticalAlignment="Top" Click="ToggleAddEventBtn_Click" ToolTip="Add event"/>
+                            </Grid>
+                            <Border Grid.Row="1" Height="1" Background="#30FFFFFF" Margin="0,8,0,9"/>
+                            <Border x:Name="AddEventPanel" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,8" Padding="8" CornerRadius="14" Background="#24FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="0.8">
+                                <StackPanel>
+                                    <TextBox x:Name="EventTitleBox" Style="{StaticResource GlassTextBox}" Margin="0,0,0,5" ToolTip="Event title"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="5"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="5"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="EventStartBox" Grid.Column="0" Style="{StaticResource GlassTextBox}" Padding="6,3" FontSize="11"/>
+                                        <TextBox x:Name="EventEndBox" Grid.Column="2" Style="{StaticResource GlassTextBox}" Padding="6,3" FontSize="11"/>
+                                        <Button Grid.Column="4" Content="Save" Style="{StaticResource GlassPillButton}" Padding="10,3" FontSize="10.5" Background="#48FFFFFF" Click="SaveEventBtn_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="ScheduleListPanel"/>
+                            </ScrollViewer>
+                            <Border x:Name="ScheduleResizeHandle" Grid.Row="3" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-8" Cursor="SizeNWSE" Visibility="Collapsed" Tag="Schedule" MouseLeftButtonDown="ResizeHandle_MouseLeftButtonDown" Background="Transparent">
+                                <Path Data="M 4,14 L 14,4 M 9,14 L 14,9" Stroke="#CCFFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+            <TextBlock Grid.Row="1" Text="Schedule" Style="{StaticResource WidgetCaptionStyle}"/>
+        </Grid>
+
+        <!-- ======================================================= -->
+        <!-- 5. UPCOMING TASKS WIDGET                                -->
+        <!-- ======================================================= -->
+        <Grid x:Name="TasksWidgetHost" Canvas.Left="604" Canvas.Top="314" Width="332" Height="296" Tag="Tasks" MouseLeftButtonDown="WidgetHost_MouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="TasksCardHost" Grid.Row="0" CornerRadius="30" Effect="{StaticResource GlassLiftShadow}">
+                <Grid>
+                    <Border x:Name="TasksBlurBg" CornerRadius="30"/>
+                    <Border CornerRadius="30" Background="{DynamicResource WidgetGlassOverlayBrush}"/>
+                    <Border CornerRadius="28.5" Margin="1.5" IsHitTestVisible="False" BorderBrush="{DynamicResource WidgetInnerLipBrush}" BorderThickness="0.8"/>
+                    <Border x:Name="TasksSelectionRim" CornerRadius="30" BorderBrush="{DynamicResource WidgetRimBrush}" BorderThickness="1.35">
+                        <Grid Margin="20,16,18,14">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
+                                <StackPanel>
+                                    <TextBlock Text="Upcoming Tasks" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource CoralHeadingBrush}" Effect="{StaticResource GlassTextShadow}"/>
+                                    <TextBlock x:Name="TasksBigCountText" Text="1 / 4 done" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Light" Foreground="#FFFFFFFF" Margin="0,1,0,0" Effect="{StaticResource GlassTextShadow}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                    <Button x:Name="FilterAllBtn" Content="All" Style="{StaticResource GlassPillButton}" Padding="7,2" FontSize="9.5" Margin="0,0,3,0" Tag="All" Click="TaskFilterBtn_Click"/>
+                                    <Button x:Name="FilterActiveBtn" Content="Open" Style="{StaticResource GlassPillButton}" Padding="7,2" FontSize="9.5" Margin="0,0,3,0" Tag="Active" Click="TaskFilterBtn_Click"/>
+                                    <Button x:Name="FilterDoneBtn" Content="Done" Style="{StaticResource GlassPillButton}" Padding="7,2" FontSize="9.5" Tag="Done" Click="TaskFilterBtn_Click"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Grid.Row="1" Margin="0,8,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid Grid.Column="0">
+                                    <TextBox x:Name="NewTaskBox" Style="{StaticResource GlassTextBox}" Height="28" KeyDown="NewTaskBox_KeyDown" TextChanged="NewTaskBox_TextChanged"/>
+                                    <TextBlock x:Name="NewTaskPlaceholder" Text="Add a task..." FontSize="11.5" Foreground="#C8FFFFFF" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </Grid>
+                                <Button Grid.Column="2" Content="+" Style="{StaticResource GlassPillButton}" Width="28" Height="28" Padding="0" FontSize="14" Click="AddTaskBtn_Click"/>
+                            </Grid>
+                            <Border Grid.Row="2" Height="1" Background="#28FFFFFF" Margin="0,0,0,8"/>
+                            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="TasksListPanel"/>
+                            </ScrollViewer>
+                            <Border x:Name="TasksResizeHandle" Grid.Row="3" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-8" Cursor="SizeNWSE" Visibility="Collapsed" Tag="Tasks" MouseLeftButtonDown="ResizeHandle_MouseLeftButtonDown" Background="Transparent">
+                                <Path Data="M 4,14 L 14,4 M 9,14 L 14,9" Stroke="#CCFFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+            <TextBlock Grid.Row="1" Text="Tasks" Style="{StaticResource WidgetCaptionStyle}"/>
+        </Grid>
+
+        <!-- ======================================================= -->
+        <!-- 6. IMPORTANT REMINDERS WIDGET                           -->
+        <!-- ======================================================= -->
+        <Grid x:Name="RemindersWidgetHost" Canvas.Left="960" Canvas.Top="314" Width="328" Height="296" Tag="Reminders" MouseLeftButtonDown="WidgetHost_MouseLeftButtonDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="RemindersCardHost" Grid.Row="0" CornerRadius="30" Effect="{StaticResource GlassLiftShadow}">
+                <Grid>
+                    <Border x:Name="RemindersBlurBg" CornerRadius="30"/>
+                    <Border CornerRadius="30" Background="{DynamicResource WidgetGlassOverlayBrush}"/>
+                    <Border CornerRadius="28.5" Margin="1.5" IsHitTestVisible="False" BorderBrush="{DynamicResource WidgetInnerLipBrush}" BorderThickness="0.8"/>
+                    <Border x:Name="RemindersSelectionRim" CornerRadius="30" BorderBrush="{DynamicResource WidgetRimBrush}" BorderThickness="1.35">
+                        <Grid Margin="20,16,18,14">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
+                                <StackPanel>
+                                    <TextBlock Text="Important Reminders" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource CoralHeadingBrush}" Effect="{StaticResource GlassTextShadow}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+                                        <TextBlock x:Name="NextReminderBigText" Text="18m" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Light" Foreground="#FFFFFFFF" Effect="{StaticResource GlassTextShadow}"/>
+                                        <TextBlock x:Name="ReminderCountText" Text="• 2 active" FontSize="11.5" Foreground="#D8FFFFFF" VerticalAlignment="Center" Margin="7,2,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button x:Name="ToggleAddReminderBtn" Style="{StaticResource GlassIconButton}" Width="26" Height="26" Content="&#xE710;" HorizontalAlignment="Right" VerticalAlignment="Top" Click="ToggleAddReminderBtn_Click" ToolTip="Add reminder"/>
+                            </Grid>
+                            <Border Grid.Row="1" Height="1" Background="#30FFFFFF" Margin="0,8,0,9"/>
+                            <Border x:Name="AddReminderPanel" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,8" Padding="8" CornerRadius="14" Background="#24FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="0.8">
+                                <StackPanel>
+                                    <TextBox x:Name="ReminderTitleBox" Style="{StaticResource GlassTextBox}" Margin="0,0,0,6" KeyDown="ReminderTitleBox_KeyDown"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <CheckBox x:Name="ReminderImportantChk" Content="Important ★" Foreground="#FDE68A" FontSize="10" VerticalAlignment="Center" Margin="2,0,8,0"/>
+                                        <Button Content="+10m" Style="{StaticResource GlassPillButton}" Padding="7,2" FontSize="9.5" Margin="0,0,4,0" Tag="10" Click="QuickAddReminder_Click"/>
+                                        <Button Content="+30m" Style="{StaticResource GlassPillButton}" Padding="7,2" FontSize="9.5" Margin="0,0,4,0" Tag="30" Click="QuickAddReminder_Click"/>
+                                        <Button Content="+1h" Style="{StaticResource GlassPillButton}" Padding="7,2" FontSize="9.5" Tag="60" Click="QuickAddReminder_Click"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBox x:Name="ReminderTimeBox" Style="{StaticResource GlassTextBox}" Width="66" Padding="6,2" FontSize="10.5" Margin="0,0,5,0"/>
+                                        <Button Content="Set Time" Style="{StaticResource GlassPillButton}" Padding="10,2" FontSize="10" Background="#48FFFFFF" Click="CustomAddReminder_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="RemindersListPanel"/>
+                            </ScrollViewer>
+                            <Border x:Name="RemindersResizeHandle" Grid.Row="3" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-10,-8" Cursor="SizeNWSE" Visibility="Collapsed" Tag="Reminders" MouseLeftButtonDown="ResizeHandle_MouseLeftButtonDown" Background="Transparent">
+                                <Path Data="M 4,14 L 14,4 M 9,14 L 14,9" Stroke="#CCFFFFFF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+            <TextBlock Grid.Row="1" Text="Reminders" Style="{StaticResource WidgetCaptionStyle}"/>
+        </Grid>
+
+        <!-- ======================================================= -->
+        <!-- 7. RECENTLY OPENED APPS DOCK (Direct on Wallpaper!)     -->
+        <!-- ======================================================= -->
+        <Border x:Name="RecentAppsWidgetHost"
+                Canvas.Left="330" Canvas.Top="646"
+                CornerRadius="22"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="6,4"
+                Tag="RecentApps"
+                MouseLeftButtonDown="WidgetHost_MouseLeftButtonDown">
+            <StackPanel x:Name="RecentAppsRow" Orientation="Horizontal" HorizontalAlignment="Center"/>
+        </Border>
+
+    </Canvas>
+</Window>
